@@ -1,0 +1,22 @@
+#!/bin/sh
+# Git pre-commit hook to validate JPA entities before commit.
+
+echo "Running entity validation checks..."
+
+# Get hook directory path
+HOOK_DIR="$(dirname "$0")"
+
+# Execute Python validation script
+# Assumes pre-commit runs from repo root (.git/..)
+python "$HOOK_DIR/../../hooks/entity-validation-hook/validate_entities.py" --dir "$HOOK_DIR/../../backend"
+
+# Capture exit status
+RESULT=$?
+
+if [ $RESULT -ne 0 ]; then
+  echo "JPA Entity validation failed. Commit aborted."
+  exit 1
+fi
+
+echo "Entity validation passed successfully."
+exit 0
